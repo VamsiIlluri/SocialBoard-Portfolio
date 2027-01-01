@@ -42,4 +42,42 @@ Use a simulated image-service error to check that the caption stays available in
 
 ---
 
-This repository contains a portfolio case study and a screenshot from the team project. It excludes the application source, account data and environment files.
+## Repository Structure
+
+- `client/` — React, TypeScript, Vite and Tailwind CSS frontend
+- `server/` — Node.js, Express and MongoDB backend
+
+## Technologies and Integrations
+
+- Google Gemini AI
+- Leonardo AI
+- Cloudinary
+- Zernio API
+- JWT Authentication
+- Node Cron
+
+## Local Development
+
+Install dependencies and configure the required environment variables.
+
+### Backend
+
+    cd server
+    npm ci
+    npm run server
+
+### Frontend
+
+    cd client
+    npm ci
+    npm run dev
+
+## Security
+
+Environment files and API credentials must be configured locally.
+Sensitive configuration files are excluded through `.gitignore`.
+
+## Project Information
+
+Developed as a collaborative Master's in Computer Science
+project at Lewis University, Fall 2026.
