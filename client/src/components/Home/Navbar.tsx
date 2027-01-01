@@ -18,8 +18,8 @@ export default function Navbar() {
                     <a href="#how-it-works" className="hover:text-slate-900">
                         How it works
                     </a>
-                    <a href="#pricing" className="hover:text-slate-900">
-                        Pricing
+                    <a href="https://github.com/VamsiIlluri/SocialBoard-Portfolio" className="hover:text-slate-900">
+                        Source code
                     </a>
                 </div>
 

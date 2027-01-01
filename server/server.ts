@@ -7,9 +7,12 @@ import socialAuthRouter from "./routes/socialAuthRoutes.js";
 import accountRouter from "./routes/accountRoutes.js";
 import postRouter from "./routes/postRoutes.js";
 import activityRouter from "./routes/activityRoutes.js";
-import { initScheduler } from "./services/schedulerService.js";
 
 const app = express();
+
+for (const name of ["MONGODB_URI", "JWT_SECRET"]) {
+    if (!process.env[name]?.trim()) throw new Error(`Set ${name} in server/.env before starting SocialBoard.`);
+}
 
 // Database connection
 await connectDB()
@@ -30,8 +33,7 @@ app.use("/api/accounts", accountRouter)
 app.use("/api/posts", postRouter)
 app.use("/api/activity", activityRouter)
 
-// Initialize Scheduler
-// initScheduler()
+// Portfolio mode stores scheduled posts without starting the publishing worker.
 
 // Global Error Handler
 app.use((err: any, _req: Request, res: Response, _next: NextFunction)=>{

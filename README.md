@@ -20,6 +20,8 @@ I’m Vamsi Krishna Illuri. I worked on AI-assisted drafting, media uploads, soc
 
 ## Demo and review
 
+The screenshot shows the original team demo. In the portfolio version you can edit a caption before adding it to the queue. The original stays in draft history.
+
 The test prompt asked for a LinkedIn introduction to AI Civilization, a project in early development. The generated draft announced a launch and described a working reliability engine. Both claims went beyond the prompt. I left the draft unpublished.
 
 A more accurate opening would be *“I’ve started building AI Civilization to explore how AI agents could collaborate and earn trust over time.”*
@@ -36,48 +38,58 @@ A more accurate opening would be *“I’ve started building AI Civilization to 
 | Image generation and media storage | I did not run a separate end-to-end Leonardo AI and Cloudinary test. |
 | Social accounts and publishing | I did not verify live account connections or publish a post. Automatic scheduling was paused for the demo. |
 
-## Next test
+## Run locally
 
-Use a simulated image-service error to check that the caption stays available in draft history and the interface tells the user that the image failed. This would exercise the fallback without spending image credits or connecting a live social account.
+Use Node.js 24, npm and a separate MongoDB development database. Start MongoDB locally or supply a connection string for an isolated database. Run the commands below from the repository root.
 
----
+**1. Install the dependencies and prepare the API settings.**
 
-## Repository Structure
+```sh
+npm --prefix server ci
+npm --prefix client ci
+cp -n server/.env.example server/.env
+openssl rand -hex 32
+```
 
-- `client/` — React, TypeScript, Vite and Tailwind CSS frontend
-- `server/` — Node.js, Express and MongoDB backend
+Paste the generated value after `JWT_SECRET=` in `server/.env`. The example uses a local database named `socialboard_demo`. Change `MONGODB_URI` if needed. Keep credentials out of Git. Never use a team or production database for this demo.
 
-## Technologies and Integrations
+**2. Start the Express API in the first terminal.**
 
-- Google Gemini AI
-- Leonardo AI
-- Cloudinary
-- Zernio API
-- JWT Authentication
-- Node Cron
+```sh
+npm --prefix server run server
+```
 
-## Local Development
+Wait for the MongoDB connection message. The API defaults to [localhost on port 3000](http://localhost:3000).
 
-Install dependencies and configure the required environment variables.
+**3. Start the React client in a second terminal.**
 
-### Backend
+```sh
+npm --prefix client run dev
+```
 
-    cd server
-    npm ci
-    npm run server
+Open the address Vite prints, usually [localhost on port 5173](http://localhost:5173). See the [client instructions](client/README.md) to change the API address.
 
-### Frontend
+**4. Try a post without external services.** Create a demo login, open **Scheduler**, select LinkedIn, enter a caption and choose a future time. Click **Add to queue** and check the scheduled count on the dashboard. Posts are stored in MongoDB. This server does not start the automatic publishing worker.
 
-    cd client
-    npm ci
-    npm run dev
+## Optional integrations
 
-## Security
+| Feature | Server configuration |
+| --- | --- |
+| AI captions | Set `GEMINI_API_KEY`. Set `GEMINI_MODEL` if your key requires a different model. |
+| Media uploads | Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. |
+| AI images | Also set `LEONARDO_API_KEY`. Images default to off. If an image request fails, the caption can still be saved. |
+| Social connections | Leave `ZERNIO_API_KEY` blank for the local demo. With a key, starting a connection can create a provider profile. |
 
-Environment files and API credentials must be configured locally.
-Sensitive configuration files are excluded through `.gitignore`.
+Restart the API after changing settings. External services can incur charges and receive the content you submit. This version does not migrate old account associations. Check profile ownership before reusing any existing Zernio data.
 
-## Project Information
+## Build and test
 
-Developed as a collaborative Master's in Computer Science
-project at Lewis University, Fall 2026.
+After installing dependencies, run these checks without a database or API keys.
+
+```sh
+npm --prefix server run build
+npm --prefix server test
+npm --prefix client run build
+```
+
+The server tests simulate provider responses and database writes. They cover text-only drafting, image failure, account filtering and queue validation. A live OAuth connection, media upload and publication remain unverified.

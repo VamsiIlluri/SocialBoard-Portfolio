@@ -14,30 +14,30 @@ export default function Hero() {
                 {/* Badge */}
                 <div className="inline-flex items-center gap-2 bg-green-50 border border-green-100 text-green-500 text-sm px-3.5 py-1.5 rounded-full mb-8">
                     <span className="size-1.5 bg-green-400 rounded-full" />
-                    AI-Powered Social Media Automation
+                    SocialBoard · Portfolio demo
                 </div>
 
                 {/* Headline */}
                 <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl xl:text-8xl text-slate-900">
-                    Schedule smarter.
+                    Draft a post.
                     <br />
-                    <span className="text-green-400 italic">Grow faster.</span>
+                    <span className="text-green-400 italic">Plan your week.</span>
                 </h1>
 
                 {/* Subheadline */}
-                <p className="mt-7 text-gray-500 max-w-2xl mx-auto">Scheduler lets you create, schedule, and auto-engage across all your social platforms — powered by AI that writes your captions and replies for you.</p>
+                <p className="mt-7 text-gray-500 max-w-2xl mx-auto">Turn an idea into a caption, edit the wording and choose a time for each post. This demo saves posts to a queue with automatic publishing off.</p>
 
                 {/* CTAs */}
                 <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
                     <Link to="/login" className="bg-green-500 text-white rounded-full font-medium hover:bg-green-600 hover:shadow-[0_8px_24px_rgba(239,68,68,0.35)] inline-flex items-center gap-2 text-[15px] px-8 py-3.5 w-full sm:w-auto justify-center transition-all">
-                        Start for free <ArrowRightIcon className="size-4" />
+                        Get started <ArrowRightIcon className="size-4" />
                     </Link>
                     <a href="#how-it-works" className="bg-transparent text-[#333] border-[1.5px] border-black/10 rounded-full font-medium hover:bg-black/5 hover:border-black/20 inline-flex items-center gap-2 text-[15px] px-8 py-3.5 w-full sm:w-auto backdrop-blur justify-center transition-all">
                         See how it works
                     </a>
                 </div>
 
-                <p className="mt-5 text-xs text-gray-400">No credit card required · Free forever plan available</p>
+                <p className="mt-5 text-xs text-gray-400">Example dashboard · Sample data</p>
             </div>
 
             {/* Dashboard mockup */}
@@ -59,7 +59,7 @@ export default function Hero() {
                                 { val: "12", label: "Scheduled" },
                                 { val: "48", label: "Published" },
                                 { val: "4", label: "Accounts" },
-                                { val: "3", label: "AI Rules" },
+                                { val: "3", label: "Drafts" },
                             ].map((s) => (
                                 <div key={s.label} className="rounded-xl p-4 bg-white" style={{ border: "1px solid rgba(0,0,0,0.06)" }}>
                                     <div className="text-2xl font-bold text-gray-900 tabular-nums">{s.val}</div>
@@ -73,7 +73,7 @@ export default function Hero() {
                             <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-3">Recent Activity</div>
                             {[
                                 { text: "Post published to LinkedIn & Twitter", time: "2m ago" },
-                                { text: "AI replied to 3 comments", time: "15m ago" },
+                                { text: "Caption saved to draft history", time: "15m ago" },
                                 { text: "New post scheduled for tomorrow 9am", time: "1h ago" },
                             ].map((item) => (
                                 <div key={item.text} className="flex items-center gap-3">

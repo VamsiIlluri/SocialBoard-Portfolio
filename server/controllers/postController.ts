@@ -5,7 +5,7 @@ import { GoogleGenAI } from "@google/genai";
 import axios from "axios";
 import { cloudinary } from "../config/cloudinary.js";
 import { Generation } from "../models/Generation.js";
-import { Post } from "../models/Post.js";
+import { Post, postPlatforms } from "../models/Post.js";
 
 // Gemini model configuration
 // Must be a model available to your API key.
@@ -71,15 +71,9 @@ export const generatePost = async (
     res: Response
 ): Promise<void> => {
     try {
-        console.log("====================================");
-        console.log("UPDATED GENERATE POST CONTROLLER");
-        console.log("Controller file:", import.meta.url);
-        console.log("Gemini model:", GEMINI_MODEL);
-        console.log("====================================");
-
         const { prompt, tone, generateImage } = req.body;
 
-        if (!prompt || typeof prompt !== "string") {
+        if (typeof prompt !== "string" || !prompt.trim()) {
             res.status(400).json({
                 message: "A valid prompt is required.",
             });
@@ -162,8 +156,6 @@ Requirements:
         try {
             const rawText = textResponse.text || "{}";
 
-            console.log("Gemini response:", rawText);
-
             const data = JSON.parse(rawText);
 
             content = data.content || "";
@@ -178,7 +170,7 @@ Requirements:
             imagePrompt = prompt;
         }
 
-        if (!content.trim()) {
+        if (typeof content !== "string" || !content.trim()) {
             res.status(502).json({
                 message: "Gemini returned empty post content.",
             });
@@ -188,14 +180,15 @@ Requirements:
         // Generate image using Leonardo.ai
         let mediaUrl = "";
 
-        if (generateImage) {
+        if (generateImage === true) {
             console.log("Image generation requested.");
 
             try {
                 const leonardoKey =
                     process.env.LEONARDO_API_KEY;
 
-                if (leonardoKey) {
+                if (leonardoKey && process.env.CLOUDINARY_CLOUD_NAME &&
+                    process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
                     console.log(
                         "Starting Leonardo.ai image generation..."
                     );
@@ -262,7 +255,7 @@ Requirements:
                     );
                 } else {
                     console.warn(
-                        "Leonardo API key is missing. Skipping image generation."
+                        "Image services are not configured. Saving the caption only."
                     );
                 }
             } catch (error: any) {
@@ -356,7 +349,6 @@ export const schedulePost = async (
             content,
             platforms,
             scheduledFor,
-            status,
         } = req.body;
 
         // Parse platforms from FormData
@@ -368,6 +360,21 @@ export const schedulePost = async (
             } catch {
                 parsedPlatforms = platforms.split(",");
             }
+        }
+
+        if (typeof content !== "string" || !content.trim() ||
+            !Array.isArray(parsedPlatforms) || !parsedPlatforms.length ||
+            !parsedPlatforms.every(p => postPlatforms.includes(p))) {
+            res.status(400).json({ message: "Enter a caption and choose valid channels." });
+            return;
+        }
+        if (typeof scheduledFor !== "string" || !(Date.parse(scheduledFor) > Date.now())) {
+            res.status(400).json({ message: "Select a date and time in the future." });
+            return;
+        }
+        if (parsedPlatforms.some(p => p.startsWith("instagram")) && !req.file && !req.body.mediaUrl) {
+            res.status(400).json({ message: "Instagram requires an image or video." });
+            return;
         }
 
         let mediaUrl: string | undefined =
@@ -414,7 +421,7 @@ export const schedulePost = async (
             mediaUrl,
             mediaType,
             scheduledFor,
-            status,
+            status: "scheduled",
         });
 
         res.status(201).json(post);

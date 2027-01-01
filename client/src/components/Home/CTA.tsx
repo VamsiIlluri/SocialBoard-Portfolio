@@ -3,39 +3,19 @@ import { ArrowRightIcon } from "lucide-react";
 
 export default function CTA() {
     return (
-        <section className="py-20" style={{ background: "#ffffff" }}>
-            <div className="max-w-6xl mx-auto px-5 sm:px-8">
-                <div
-                    className="relative rounded-3xl overflow-hidden p-14 sm:p-20 text-center"
-                    style={{
-                        background: "linear-gradient(145deg, #fff5f5 0%, #fef2f2 100%)",
-                        border: "1.5px solid rgb(151, 229, 181),68,68,0.12)", //rgba(239,68,68,0.12)
-                    }}
-                >
-                    {/* Glow blobs */}
-                    <div className="absolute top-0 right-0 w-96 h-96 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgb(151, 229, 181),68,68,0.1) 0%, transparent 70%)" }} />
-                    <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full pointer-events-none" style={{ background: "radial-gradient(circle, rgb(151, 229, 181),68,68,0.06) 0%, transparent 70%)" }} />
-
-                    <div className="relative">
-                        <div className="mb-6 inline-flex items-center gap-1.5 bg-green-500/10 border border-green-500/15 text-green-500 text-[11px] font-medium tracking-[0.06em] uppercase px-3.5 py-1.5 rounded-full">Ready to grow?</div>
-                        <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl leading-tight font-medium text-gray-900">
-                            Automate your social
-                            <br />
-                            <span className="text-green-400 italic">media today</span>
-                        </h2>
-                        <p className="mt-6 text-gray-500 max-w-lg mx-auto  text-lg">Join thousands of creators and marketers who trust Scheduler to grow their audience on autopilot.</p>
-
-                        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-                            <Link to="/login" className="bg-green-500 text-white rounded-full font-semibold hover:bg-green-600 hover:shadow-[0_8px_24px_rgba(239,68,68,0.35)] inline-flex items-center gap-2 text-[15px] px-10 py-4 w-full sm:w-auto justify-center">
-                                Get Started Free <ArrowRightIcon className="size-4" />
-                            </Link>
-                            <a href="#pricing" className="bg-transparent text-[#333] border-[1.5px] border-black/10 rounded-full font-medium hover:bg-black/5 hover:border-black/20 inline-flex items-center gap-2 text-[15px] px-10 py-4 w-full sm:w-auto justify-center">
-                                View Pricing
-                            </a>
-                        </div>
-
-                        <p className="mt-6 text-xs text-gray-400">No credit card required · Cancel anytime</p>
-                    </div>
+        <section className="px-5 py-16">
+            <div className="mx-auto max-w-5xl rounded-3xl border border-green-100 bg-green-50 p-8 text-center sm:p-16">
+                <h2 className="font-serif text-4xl text-slate-900">Try SocialBoard</h2>
+                <p className="mx-auto mt-4 max-w-lg text-slate-600">
+                    Write a post in the scheduler or explore the team project and its setup instructions.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-6">
+                    <Link to="/schedule" className="inline-flex items-center gap-2 rounded-full bg-green-700 px-6 py-3 font-medium text-white hover:bg-green-800">
+                        Open scheduler <ArrowRightIcon className="size-4" />
+                    </Link>
+                    <a href="https://github.com/VamsiIlluri/SocialBoard-Portfolio#readme" className="text-slate-800 underline underline-offset-4">
+                        Read the case study
+                    </a>
                 </div>
             </div>
         </section>
