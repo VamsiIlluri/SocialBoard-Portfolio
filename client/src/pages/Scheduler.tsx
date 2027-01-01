@@ -31,6 +31,7 @@ const Scheduler = () => {
   },[])
 
   const scheduled = posts.filter((p)=> p.status === "scheduled")
+    .sort((a, b) => Date.parse(a.scheduledFor) - Date.parse(b.scheduledFor))
   const published = posts.filter((p)=> p.status === "published")
 
   const togglePlatform = (id: string)=> setSelectedPlatforms((prev)=> (prev.includes(id) ? prev.filter((p)=> p !== id) : [...prev, id])) 
@@ -54,14 +55,13 @@ const Scheduler = () => {
     const formData = new FormData();
     formData.append("content", content);
     formData.append("scheduledFor", scheduledFor);
-    formData.append("status", "scheduled");
     formData.append("platforms", JSON.stringify(selectedPlatforms));
     if(mediaFile) formData.append("media", mediaFile);
 
     setLoading(true)
     try {
       await api.post("/api/posts", formData, {headers: {"Content-Type": "multipart/form-data"}})
-      toast.success("Post scheduled!");
+      toast.success("Saved to the queue");
       setContent("");
       setScheduledDate("");
       setScheduledTime("");
@@ -84,6 +84,7 @@ const Scheduler = () => {
               <h2 className="text-lg text-slate-700">Compose Post</h2>
             </div>
 
+            <p className="mb-4 text-sm text-slate-600">Demo mode saves posts to the queue. Automatic publishing is off.</p>
             <form className="space-y-5" onSubmit={handleSchedule}>
               {/* Platforms */}
               <div>
@@ -92,7 +93,7 @@ const Scheduler = () => {
                   {PLATFORMS.map((p)=>{
                     const active = selectedPlatforms.includes(p.id);
                     return (
-                      <button key={p.id} type="button" onClick={()=> togglePlatform(p.id)}
+                      <button key={p.id} aria-label={p.name} aria-pressed={active} type="button" onClick={()=> togglePlatform(p.id)}
                       className={`flex items-center gap-1.5 p-3 rounded-md border transition-all duration-150 ${active ? "bg-green-50 border-green-300 text-green-500 scale-103" : "border-slate-200 text-slate-500 hover:border-slate-300"}`}>
                         <p.icon className="size-4.5" />
                       </button>
@@ -103,10 +104,10 @@ const Scheduler = () => {
 
               {/* Content */}
               <div>
-                <label className="block text-xs text-slate-500 uppercase mb-2">Content</label>
-                <textarea required rows={5} placeholder="What do you want to share today?" className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 text-sm placeholder-slate-400 outline-none resize-none" value={content} onChange={(e)=>setContent(e.target.value)}/>
-                  <div className={`text-right text-xs mt-1 font-medium ${content.length > 270 ? "text-green-500" : "text-slate-400"}`}>
-                    {content.length}/280
+                <label htmlFor="post-content" className="block text-xs text-slate-500 uppercase mb-2">Content</label>
+                <textarea id="post-content" required rows={5} placeholder="What do you want to share today?" className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-slate-900 text-sm placeholder-slate-400 outline-none resize-none" value={content} onChange={(e)=>setContent(e.target.value)}/>
+                  <div className="text-right text-xs text-slate-400 mt-1">
+                    {content.length} characters
                   </div>
               </div>
 
@@ -136,18 +137,18 @@ const Scheduler = () => {
               {/* Date & Time */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-slate-500 uppercase mb-2">Date</label>
+                  <label htmlFor="post-date" className="block text-xs text-slate-500 uppercase mb-2">Date</label>
                   <div className="relative">
                     <CalendarIcon className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"/>
-                    <input type="date" required className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-sm outline-none" value={scheduledDate} onChange={(e)=>setScheduledDate(e.target.value)}/>
+                    <input id="post-date" type="date" required className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-sm outline-none" value={scheduledDate} onChange={(e)=>setScheduledDate(e.target.value)}/>
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-500 uppercase mb-2">Date</label>
+                  <label htmlFor="post-time" className="block text-xs text-slate-500 uppercase mb-2">Time</label>
                   <div className="relative">
                     <ClockIcon className="size-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"/>
 
-                    <input type="time" required className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-sm outline-none" value={scheduledTime} onChange={(e)=>setScheduledTime(e.target.value)}/>
+                    <input id="post-time" type="time" required className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-sm outline-none" value={scheduledTime} onChange={(e)=>setScheduledTime(e.target.value)}/>
                   </div>
                 </div>
               </div>
@@ -161,7 +162,7 @@ const Scheduler = () => {
                   </>
                 ) : (
                   <>
-                    Schedule Post
+                    Add to queue
                     <ArrowRightIcon className="size-4"/>
                   </>
                 )}
@@ -176,7 +177,7 @@ const Scheduler = () => {
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
               <div className="flex items-center gap-2.5 px-5 py-4 border-b border-slate-100">
                 <CalendarDaysIcon className="size-4 text-zinc-500"/>
-                <h3 className="text-slate-900 text-sm">Upcoming</h3>
+                <h3 className="text-slate-900 text-sm">Scheduled queue</h3>
                 <span className="ml-auto text-xs font-bold bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded-full">{scheduled.length}</span>
               </div>
               <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">

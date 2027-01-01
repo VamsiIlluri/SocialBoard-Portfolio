@@ -3,9 +3,10 @@ import { Post } from "../models/Post.js";
 import { Account } from "../models/Account.js";
 import zernio from "../config/zernio.js";
 import { ActivityLog } from "../models/ActivityLog.js";
-import { platform } from "node:os";
 
 export const initScheduler = ()=>{
+    const client = zernio;
+    if (!client) throw new Error("Zernio is required for automatic publishing.");
     cron.schedule("* * * * *", async ()=>{
         try {
             const now = new Date();
@@ -38,7 +39,7 @@ export const initScheduler = ()=>{
 
                     console.log(`Publishing post ${post._id} to Zernio with media: ${post.mediaUrl || "none"}`)
 
-                    const response = await zernio.posts.createPost({
+                    const response = await client.posts.createPost({
                         body: payload
                     })
 

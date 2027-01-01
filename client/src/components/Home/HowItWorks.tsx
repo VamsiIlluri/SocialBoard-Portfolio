@@ -1,9 +1,9 @@
 import { ArrowRightIcon, CheckCircleIcon } from "lucide-react";
 
 const steps = [
-    { step: "01", title: "Connect Your Accounts", description: "Link your social profiles in seconds. We support Twitter, LinkedIn, Facebook, and Instagram." },
-    { step: "02", title: "Create or Generate Content", description: "Write your own post or let our AI craft a caption and image based on your prompt." },
-    { step: "03", title: "Schedule & Publish", description: "Pick a time, select your platforms, and hit schedule. We handle publishing automatically." },
+    { step: "01", title: "Write a brief", description: "Describe the topic and audience in AI Composer, then choose a tone." },
+    { step: "02", title: "Review the caption", description: "Check names and facts. Edit the caption before it goes into your queue." },
+    { step: "03", title: "Save to the queue", description: "Pick channels and a time. The demo saves your post without sending it to any social network." },
 ];
 
 export default function HowItWorks() {
@@ -13,12 +13,12 @@ export default function HowItWorks() {
                 <div className="text-center mb-16">
                     <div className="mb-6 inline-flex items-center gap-1.5 bg-green-500/10 border border-green-500/15 text-green-500 text-[11px] font-medium tracking-[0.06em] uppercase px-3.5 py-1.5 rounded-full">
                         <CheckCircleIcon className="size-3" />
-                        Simple setup
+                        How it works
                     </div>
                     <h2 className="font-serif font-medium text-4xl sm:text-5xl leading-tight text-gray-900">
-                        Up and running in <span className="text-green-400 italic">minutes</span>
+                        From idea to <span className="text-green-400 italic">scheduled post</span>
                     </h2>
-                    <p className="mt-5 text-gray-500 max-w-lg mx-auto leading-relaxed">No complicated onboarding, no steep learning curve. Just connect, create, and grow.</p>
+                    <p className="mt-5 text-gray-500 max-w-lg mx-auto leading-relaxed">You can also write a post directly in the scheduler without generating a caption.</p>
                 </div>
 
                 <div className="space-y-6">

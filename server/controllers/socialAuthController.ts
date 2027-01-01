@@ -1,48 +1,37 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 import zernio from "../config/zernio.js";
 import { User } from "../models/User.js";
 import { Account } from "../models/Account.js";
 import { AuthRequest } from "../middlewares/authMiddlewware.js";
 
-// Helper to ensure user has a Zernio Profile.
-const getOrCreateZernioProfile = async (user:any) : Promise<string> => {
-    try {
-       const result = await zernio.profiles.listProfiles()
-       const data = result.data as any;
-       const profiles: any[] = Array.isArray(data) ? data : data?.profiles || data?.data || [];
+// Keep the provider client optional for local use.
+const getOrCreateZernioProfile = async (
+    client: NonNullable<typeof zernio>, user: AuthRequest["user"]
+): Promise<string> => {
+    if (user.zernioProfileId) return user.zernioProfileId;
 
-       if(profiles.length > 0){
-        const pid = profiles[0]._id || profiles[0].id
-        await User.findByIdAndUpdate(user._id, {zernioProfileId: pid})
-        return pid;
-       }
-
-       const createResult = await zernio.profiles.createProfile({
-        body: {name: `${user.name || user.email}'s workspace`} as any,
-       })
-       const created = (createResult.data as any)?.profile || createResult.data;
-
-       const pid = created?._id || created?.id;
-
-       if(!pid){
-        throw new Error("Failed to create Zernio profile — no ID returned")
-       }
-
-       await User.findByIdAndUpdate(user._id, {zernioProfileId: pid});
-       return pid;
-    } catch (error: any) {
-        console.error("getOrCreateZernioProfile Error:", error?.message || error);
-        throw error;
-    }
-}
-
+    const result = await client.profiles.createProfile({
+        body: { name: `${user.name || "SocialBoard"}'s workspace` },
+        headers: { "Idempotency-Key": `socialboard-profile-${user._id}` },
+    });
+    const data = result.data as any;
+    const profile = data?.profile || data;
+    const id = profile?._id || profile?.id;
+    if (!id) throw new Error("Zernio returned no profile ID.");
+    await User.findByIdAndUpdate(user._id, { zernioProfileId: id });
+    return id;
+};
 
 // Generate OAuth authorization URL
-// GET /api/auth/:platform
+// GET /api/oauth/:platform/url
 export const generateAuthUrl = async (req: AuthRequest, res: Response) : Promise<void>=> {
     try {
         const {platform} = req.params;
-        const profileId = await getOrCreateZernioProfile(req.user);
+        if (!zernio) {
+            res.status(503).json({ message: "Social account connections are disabled in this environment." });
+            return;
+        }
+        const profileId = await getOrCreateZernioProfile(zernio, req.user);
 
         const origin = req.headers.origin;
         const redirectUrl = `${origin}/accounts`;
@@ -56,11 +45,10 @@ export const generateAuthUrl = async (req: AuthRequest, res: Response) : Promise
         })
 
         const data = result.data as any;
-        console.log("getConnectUrl response:", JSON.stringify(data, null, 2))
 
         const authUrl = data.authUrl;
         if(!authUrl){
-            throw new Error(`Zernio returned no authUrl. Full response: ${JSON.stringify(data)}`)
+            throw new Error("Zernio returned no authorization URL.")
         }
 
         res.json({url: authUrl})
@@ -71,12 +59,20 @@ export const generateAuthUrl = async (req: AuthRequest, res: Response) : Promise
 }
 
 // Sync connected accounts from Zernio into MongoDB
-// GET /api/auth/sync
+// GET /api/oauth/sync
 export const syncAccounts = async (req: AuthRequest, res: Response) : Promise<void>=>{
     try {
-        const profileId = await getOrCreateZernioProfile(req.user);
+        if (!zernio) {
+            res.status(503).json({ message: "Social account connections are disabled in this environment." });
+            return;
+        }
+        const profileId = req.user.zernioProfileId;
+        if (!profileId) {
+            res.status(409).json({ message: "Connect an account before syncing." });
+            return;
+        }
         const result = await zernio.accounts.listAccounts({
-            query: {profileId} as any
+            query: { profileId }
         })
 
         const data = result.data as any;
@@ -86,10 +82,8 @@ export const syncAccounts = async (req: AuthRequest, res: Response) : Promise<vo
 
         for(const zAccount of zernioAccounts){
             const zid = zAccount._id || zAccount.id;
-            if(!zid){
-                console.warn("Skipping account with no ID:", zAccount);
-                continue;
-            }
+            const owner = zAccount.profileId?._id ?? zAccount.profileId;
+            if (!zid || owner !== profileId) continue;
 
             const rawPlatform = (zAccount.platform || zAccount.type || "").toLowerCase();
             const normalizedPlatform = supportedPlatforms.find((p)=>rawPlatform.includes(p));
@@ -100,18 +94,18 @@ export const syncAccounts = async (req: AuthRequest, res: Response) : Promise<vo
             }
 
             const account = await Account.findOneAndUpdate(
-                {zernioAccountId: zid},
+                {user: req.user._id, zernioAccountId: zid},
                 {
                     user: req.user._id,
                     platform: normalizedPlatform,
-                    handle: zAccount.username || zAccount.name || zAccount.handle || "Unknown",
+                    handle: zAccount.username || zAccount.displayName || zAccount.name || zAccount.handle || "Unknown",
                     zernioAccountId: zid,
                     status: "connected",
-                    avatarUrl: zAccount.avatarUrl || zAccount.picture || zAccount.profile_image_url,
+                    avatarUrl: zAccount.profilePicture || zAccount.avatarUrl || zAccount.picture || zAccount.profile_image_url,
                 },
                 {upsert: true, returnDocument: 'after'}
             )
-            syncedAccounts.push(account)
+            syncedAccounts.push({ platform: normalizedPlatform, id: account?._id })
         }
         res.json(syncedAccounts)
     } catch (error: any) {

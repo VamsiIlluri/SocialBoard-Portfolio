@@ -1,41 +1,41 @@
-import { CalendarDaysIcon, Wand2Icon, Share2Icon, ZapIcon, BarChart3Icon, HashIcon } from "lucide-react";
+import { CalendarDaysIcon, Wand2Icon, Share2Icon, ZapIcon, BarChart3Icon, ImageIcon } from "lucide-react";
 
 const features = [
     {
         icon: CalendarDaysIcon,
         title: "Smart Scheduling",
-        description: "Queue posts across all platforms with a single click. Set it once and let us handle the rest.",
+        description: "Pick a date and time in your time zone and review upcoming posts in the queue.",
         color: "bg-green-50 text-green-500",
     },
     {
         icon: Wand2Icon,
         title: "AI Content Generator",
-        description: "Generate on-brand captions and stunning images with our built-in AI. Never stare at a blank page again.",
+        description: "Give Gemini a short brief and choose a tone for your caption.",
         color: "bg-green-50 text-green-500",
     },
 
     {
         icon: BarChart3Icon,
         title: "Activity Dashboard",
-        description: "Get a bird's eye view of all published posts, scheduled content, and engagement activity in one place.",
+        description: "Check scheduled and published totals, connected accounts and recent activity.",
         color: "bg-green-50 text-green-500",
     },
     {
         icon: Share2Icon,
         title: "Multi-Platform",
-        description: "Connect Twitter, LinkedIn, Facebook, and Instagram. Post everywhere from one unified workspace.",
+        description: "Plan posts for X, LinkedIn, Facebook and Instagram. Account connections are optional.",
         color: "bg-green-50 text-green-500",
     },
     {
         icon: ZapIcon,
-        title: "Instant Publishing",
-        description: "Need to go live now? Publish immediately or schedule for peak engagement times with full timezone support.",
+        title: "Draft History",
+        description: "Reopen a generated caption and edit the version you want to schedule.",
         color: "bg-green-50 text-green-500",
     },
     {
-        icon: HashIcon,
-        title: "Hashtag Suggestions",
-        description: "Get AI-powered hashtag suggestions to reach a wider audience.",
+        icon: ImageIcon,
+        title: "Optional Images",
+        description: "Request an image when services are configured. The caption is still saved if the image request fails.",
         color: "bg-green-50 text-green-500",
     },
 ];
@@ -47,14 +47,14 @@ export default function Features() {
                 <div className="text-center mb-16">
                     <div className="mb-6 inline-flex items-center gap-1.5 bg-green-500/10 border border-green-500/15 text-green-500 text-[11px] font-medium tracking-[0.06em] uppercase px-3.5 py-1.5 rounded-full">
                         <ZapIcon className="size-3" />
-                        Everything you need
+                        Features
                     </div>
                     <h2 className="font-serif text-4xl sm:text-5xl font-medium leading-tight text-gray-900">
-                        Automate your entire
+                        Tools for your
                         <br />
                         <span className="text-green-400 italic">social media workflow</span>
                     </h2>
-                    <p className="mt-5 text-gray-500 max-w-xl mx-auto leading-relaxed">From content creation to scheduling — Scheduler handles it all so you can focus on what matters most.</p>
+                    <p className="mt-5 text-gray-500 max-w-xl mx-auto leading-relaxed">Start with a text draft. Add media and choose channels when you are ready.</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
